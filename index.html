@@ -1,0 +1,1420 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Фундаментальная архитектура знаний в клинической сексологии</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Source+Sans+3:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --paper: #FAF8F5;
+  --paper-deep: #F3F0EB;
+  --ink: #1A1A1A;
+  --ink-soft: #3D3A36;
+  --ink-muted: #6B6560;
+  --ink-faint: #9E9890;
+  --accent: #8B3A3A;
+  --accent-light: #C4756F;
+  --accent-pale: #F0DCD8;
+  --accent-deep: #5C1E1E;
+  --teal: #2A6B6B;
+  --teal-light: #3A9494;
+  --teal-pale: #D8EFEF;
+  --gold: #8B7832;
+  --gold-pale: #F5F0D8;
+  --blue-clinical: #2E4A6B;
+  --blue-clinical-light: #D6E2EF;
+  --border: #DDD8D0;
+  --border-light: #EBE7E0;
+  --shadow-sm: 0 1px 3px rgba(26,26,26,0.04);
+  --shadow-md: 0 4px 16px rgba(26,26,26,0.06);
+  --shadow-lg: 0 8px 32px rgba(26,26,26,0.08);
+  --serif: 'Cormorant Garamond', 'Georgia', serif;
+  --sans: 'Source Sans 3', 'Helvetica Neue', sans-serif;
+  --mono: 'JetBrains Mono', monospace;
+  --content-width: 780px;
+  --wide-width: 920px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html {
+  font-size: 17px;
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  font-family: var(--sans);
+  color: var(--ink);
+  background: var(--paper);
+  line-height: 1.72;
+  font-weight: 400;
+}
+
+/* === GRAIN TEXTURE OVERLAY === */
+body::before {
+  content: '';
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.025'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 9999;
+}
+
+/* === SCROLL PROGRESS BAR === */
+.progress-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--accent), var(--teal));
+  z-index: 1000;
+  transition: width 0.1s linear;
+}
+
+/* === TABLE OF CONTENTS - SIDEBAR === */
+.toc-toggle {
+  position: fixed;
+  top: 20px;
+  left: 20px;
+  z-index: 1001;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1.5px solid var(--border);
+  background: var(--paper);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--shadow-md);
+  transition: all 0.3s ease;
+}
+.toc-toggle:hover {
+  border-color: var(--accent);
+  box-shadow: var(--shadow-lg);
+  transform: scale(1.05);
+}
+.toc-toggle svg { width: 18px; height: 18px; stroke: var(--ink-soft); transition: stroke 0.3s; }
+.toc-toggle:hover svg { stroke: var(--accent); }
+
+.toc-sidebar {
+  position: fixed;
+  top: 0;
+  left: -380px;
+  width: 360px;
+  height: 100vh;
+  background: var(--paper);
+  border-right: 1px solid var(--border);
+  z-index: 1000;
+  padding: 80px 30px 40px;
+  overflow-y: auto;
+  transition: left 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+  box-shadow: var(--shadow-lg);
+}
+.toc-sidebar.open { left: 0; }
+.toc-sidebar-title {
+  font-family: var(--serif);
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  margin-bottom: 24px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border-light);
+}
+.toc-sidebar a {
+  display: block;
+  font-family: var(--sans);
+  font-size: 0.82rem;
+  color: var(--ink-muted);
+  text-decoration: none;
+  padding: 7px 0 7px 0;
+  border-left: 2px solid transparent;
+  padding-left: 14px;
+  margin-left: -14px;
+  transition: all 0.25s ease;
+  line-height: 1.4;
+}
+.toc-sidebar a:hover, .toc-sidebar a.active {
+  color: var(--accent);
+  border-left-color: var(--accent);
+}
+.toc-sidebar a.toc-h3 { padding-left: 30px; margin-left: -14px; font-size: 0.78rem; opacity: 0.85; }
+.toc-overlay {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(26,26,26,0.15);
+  backdrop-filter: blur(2px);
+  z-index: 999;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s;
+}
+.toc-overlay.open { opacity: 1; pointer-events: all; }
+
+/* === COVER PAGE === */
+.cover {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 60px 40px;
+  position: relative;
+  overflow: hidden;
+}
+.cover::before {
+  content: '';
+  position: absolute;
+  top: -30%; right: -20%;
+  width: 700px; height: 700px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--accent-pale) 0%, transparent 70%);
+  opacity: 0.4;
+}
+.cover::after {
+  content: '';
+  position: absolute;
+  bottom: -20%; left: -15%;
+  width: 500px; height: 500px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--teal-pale) 0%, transparent 70%);
+  opacity: 0.35;
+}
+.cover-content { position: relative; z-index: 1; max-width: 700px; }
+.cover-label {
+  font-family: var(--sans);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 32px;
+}
+.cover-rule {
+  width: 60px;
+  height: 1.5px;
+  background: var(--accent);
+  margin: 0 auto 36px;
+}
+.cover h1 {
+  font-family: var(--serif);
+  font-size: 2.6rem;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--ink);
+  margin-bottom: 20px;
+  letter-spacing: -0.01em;
+}
+.cover-subtitle {
+  font-family: var(--serif);
+  font-size: 1.25rem;
+  font-weight: 400;
+  font-style: italic;
+  color: var(--ink-muted);
+  line-height: 1.5;
+  margin-bottom: 48px;
+}
+.cover-meta {
+  display: flex;
+  justify-content: center;
+  gap: 40px;
+  font-size: 0.78rem;
+  color: var(--ink-faint);
+  font-weight: 500;
+  letter-spacing: 0.04em;
+}
+.cover-meta span { display: flex; align-items: center; gap: 6px; }
+.cover-meta svg { width: 14px; height: 14px; stroke: var(--ink-faint); }
+.cover-scroll-hint {
+  position: absolute;
+  bottom: 40px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1;
+  animation: float 2.5s ease-in-out infinite;
+}
+.cover-scroll-hint svg { width: 20px; height: 20px; stroke: var(--ink-faint); }
+
+@keyframes float {
+  0%, 100% { transform: translateX(-50%) translateY(0); }
+  50% { transform: translateX(-50%) translateY(8px); }
+}
+
+/* === MAIN CONTENT === */
+.content-wrapper {
+  max-width: var(--content-width);
+  margin: 0 auto;
+  padding: 0 32px 120px;
+}
+
+/* === SECTION DIVIDER === */
+.section-break {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  margin: 72px 0 56px;
+  position: relative;
+}
+.section-break::before, .section-break::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--border), transparent);
+}
+.section-break .section-number {
+  font-family: var(--serif);
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--accent);
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid var(--accent-pale);
+  border-radius: 50%;
+  background: var(--paper);
+  flex-shrink: 0;
+}
+
+/* === HEADINGS === */
+h2 {
+  font-family: var(--serif);
+  font-size: 1.9rem;
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.25;
+  margin-bottom: 10px;
+  letter-spacing: -0.01em;
+  scroll-margin-top: 24px;
+}
+h2 .h2-subtitle {
+  display: block;
+  font-family: var(--sans);
+  font-size: 0.82rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 8px;
+}
+
+h3 {
+  font-family: var(--serif);
+  font-size: 1.35rem;
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.3;
+  margin-top: 44px;
+  margin-bottom: 16px;
+  scroll-margin-top: 24px;
+}
+h3::before {
+  content: '';
+  display: inline-block;
+  width: 18px;
+  height: 2px;
+  background: var(--accent);
+  margin-right: 12px;
+  vertical-align: middle;
+  position: relative;
+  top: -2px;
+}
+
+h4 {
+  font-family: var(--sans);
+  font-size: 1.02rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+  margin-top: 32px;
+  margin-bottom: 12px;
+  letter-spacing: 0.02em;
+}
+
+/* === PARAGRAPHS === */
+p {
+  margin-bottom: 18px;
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+}
+p strong {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* === LEAD PARAGRAPH === */
+.lead {
+  font-family: var(--serif);
+  font-size: 1.15rem;
+  line-height: 1.65;
+  color: var(--ink-soft);
+  border-left: 3px solid var(--accent);
+  padding-left: 24px;
+  margin-bottom: 36px;
+}
+
+/* === TABLES === */
+.table-wrapper {
+  margin: 32px -40px;
+  max-width: calc(100% + 80px);
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.82rem;
+  line-height: 1.55;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: var(--shadow-md);
+}
+thead th {
+  background: var(--blue-clinical);
+  color: #fff;
+  font-weight: 600;
+  padding: 14px 18px;
+  text-align: left;
+  font-size: 0.78rem;
+  letter-spacing: 0.03em;
+  border-bottom: 2px solid rgba(255,255,255,0.1);
+  position: sticky;
+  top: 0;
+}
+thead th:first-child { border-radius: 10px 0 0 0; }
+thead th:last-child { border-radius: 0 10px 0 0; }
+tbody td {
+  padding: 13px 18px;
+  border-bottom: 1px solid var(--border-light);
+  color: var(--ink-soft);
+  vertical-align: top;
+}
+tbody tr:nth-child(even) td { background: rgba(46,74,107,0.025); }
+tbody tr:hover td { background: rgba(46,74,107,0.05); }
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:last-child td:first-child { border-radius: 0 0 0 10px; }
+tbody tr:last-child td:last-child { border-radius: 0 0 10px 0; }
+tbody td strong { color: var(--ink); font-weight: 600; }
+
+.table-caption {
+  font-family: var(--sans);
+  font-size: 0.75rem;
+  color: var(--ink-faint);
+  text-align: center;
+  margin-top: 10px;
+  font-style: italic;
+}
+
+/* === NUMBERED LISTS (Competency / Roadmap) === */
+.numbered-list {
+  list-style: none;
+  counter-reset: numbered;
+  padding: 0;
+  margin: 24px 0;
+}
+.numbered-list > li {
+  counter-increment: numbered;
+  position: relative;
+  padding: 20px 24px 20px 64px;
+  margin-bottom: 16px;
+  background: var(--paper);
+  border: 1px solid var(--border-light);
+  border-radius: 10px;
+  transition: all 0.3s ease;
+  box-shadow: var(--shadow-sm);
+}
+.numbered-list > li:hover {
+  border-color: var(--accent-pale);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-1px);
+}
+.numbered-list > li::before {
+  content: counter(numbered);
+  position: absolute;
+  left: 20px;
+  top: 20px;
+  font-family: var(--serif);
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--accent);
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.numbered-list > li .item-title {
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: 1.05rem;
+  color: var(--ink);
+  display: block;
+  margin-bottom: 8px;
+}
+.numbered-list > li p {
+  font-size: 0.88rem;
+  margin-bottom: 8px;
+}
+
+/* === BULLET LISTS === */
+ul.styled-list {
+  list-style: none;
+  padding: 0;
+  margin: 18px 0;
+}
+ul.styled-list > li {
+  position: relative;
+  padding-left: 22px;
+  margin-bottom: 14px;
+  font-size: 0.92rem;
+  color: var(--ink-soft);
+}
+ul.styled-list > li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 10px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent-light);
+}
+ul.styled-list > li strong {
+  color: var(--ink);
+}
+
+/* === CALLOUT / KEY INSIGHT BOXES === */
+.callout {
+  background: linear-gradient(135deg, var(--accent-pale) 0%, rgba(240,220,216,0.3) 100%);
+  border-left: 4px solid var(--accent);
+  border-radius: 0 10px 10px 0;
+  padding: 24px 28px;
+  margin: 28px 0;
+  font-size: 0.9rem;
+}
+.callout-teal {
+  background: linear-gradient(135deg, var(--teal-pale) 0%, rgba(216,239,239,0.3) 100%);
+  border-left-color: var(--teal);
+}
+.callout-gold {
+  background: linear-gradient(135deg, var(--gold-pale) 0%, rgba(245,240,216,0.3) 100%);
+  border-left-color: var(--gold);
+}
+.callout-label {
+  font-family: var(--sans);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 8px;
+}
+.callout-teal .callout-label { color: var(--teal); }
+.callout-gold .callout-label { color: var(--gold); }
+
+/* === ROADMAP STEPS === */
+.roadmap-step {
+  position: relative;
+  padding: 28px 28px 28px 80px;
+  margin-bottom: 2px;
+  background: var(--paper);
+  border-left: 2px solid var(--border);
+  margin-left: 20px;
+}
+.roadmap-step:last-child { border-left-color: transparent; }
+.roadmap-step::before {
+  content: attr(data-step);
+  position: absolute;
+  left: -17px;
+  top: 24px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: 0.9rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 8px rgba(139,58,58,0.25);
+}
+.roadmap-step .step-title {
+  font-family: var(--serif);
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: 10px;
+}
+.roadmap-step .step-meta {
+  display: flex;
+  gap: 16px;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+.roadmap-step .step-tag {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 4px 12px;
+  border-radius: 20px;
+  background: var(--accent-pale);
+  color: var(--accent-deep);
+  letter-spacing: 0.03em;
+}
+.roadmap-step .step-tag.teal { background: var(--teal-pale); color: var(--teal); }
+
+/* === MODULE CARDS === */
+.module-card {
+  border: 1px solid var(--border-light);
+  border-radius: 12px;
+  padding: 0;
+  margin: 28px 0;
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow 0.3s;
+}
+.module-card:hover { box-shadow: var(--shadow-md); }
+.module-card-header {
+  background: linear-gradient(135deg, var(--blue-clinical) 0%, #3A5E85 100%);
+  color: #fff;
+  padding: 20px 28px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.module-card-number {
+  font-family: var(--serif);
+  font-size: 1.8rem;
+  font-weight: 700;
+  opacity: 0.5;
+  line-height: 1;
+}
+.module-card-title {
+  font-family: var(--serif);
+  font-size: 1.1rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.module-card-body { padding: 24px 28px; }
+.module-card-body p { font-size: 0.88rem; }
+
+/* === REFERENCES === */
+.references {
+  margin-top: 60px;
+  padding-top: 40px;
+  border-top: 2px solid var(--border);
+}
+.references h2 { font-size: 1.5rem; margin-bottom: 24px; }
+.ref-list {
+  list-style: none;
+  padding: 0;
+  columns: 1;
+}
+.ref-list li {
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: var(--ink-muted);
+  padding: 6px 0 6px 36px;
+  position: relative;
+  break-inside: avoid;
+  border-bottom: 1px solid var(--border-light);
+}
+.ref-list li:last-child { border-bottom: none; }
+.ref-list li .ref-num {
+  position: absolute;
+  left: 0;
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  font-weight: 500;
+  color: var(--accent);
+  width: 28px;
+  text-align: right;
+}
+.ref-list li a {
+  color: var(--teal);
+  text-decoration: none;
+  word-break: break-all;
+}
+.ref-list li a:hover { text-decoration: underline; }
+
+/* === STATISTICS CALLOUT === */
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin: 28px 0;
+}
+.stat-card {
+  text-align: center;
+  padding: 24px 16px;
+  border-radius: 10px;
+  background: var(--paper-deep);
+  border: 1px solid var(--border-light);
+}
+.stat-value {
+  font-family: var(--serif);
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--accent);
+  line-height: 1;
+  margin-bottom: 6px;
+}
+.stat-label {
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+  line-height: 1.35;
+}
+
+/* === KNOWLEDGE ARCHITECTURE DIAGRAM === */
+.arch-level {
+  position: relative;
+  padding: 24px 28px;
+  margin-bottom: 4px;
+  border-radius: 10px;
+  overflow: hidden;
+}
+.arch-level::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; bottom: 0;
+  width: 4px;
+}
+.arch-level.l1 { background: rgba(46,74,107,0.06); }
+.arch-level.l1::before { background: var(--blue-clinical); }
+.arch-level.l2 { background: rgba(139,58,58,0.04); }
+.arch-level.l2::before { background: var(--accent); }
+.arch-level.l3 { background: rgba(42,107,107,0.04); }
+.arch-level.l3::before { background: var(--teal); }
+.arch-level.l4 { background: rgba(139,120,50,0.04); }
+.arch-level.l4::before { background: var(--gold); }
+
+.arch-level-tag {
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  margin-bottom: 4px;
+}
+.arch-level.l1 .arch-level-tag { color: var(--blue-clinical); }
+.arch-level.l2 .arch-level-tag { color: var(--accent); }
+.arch-level.l3 .arch-level-tag { color: var(--teal); }
+.arch-level.l4 .arch-level-tag { color: var(--gold); }
+
+.arch-level-title {
+  font-family: var(--serif);
+  font-size: 1.15rem;
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+
+/* === PRINT === */
+@media print {
+  body { background: #fff; font-size: 10pt; }
+  body::before { display: none; }
+  .progress-bar, .toc-toggle, .toc-sidebar, .toc-overlay, .cover-scroll-hint { display: none !important; }
+  .cover { min-height: auto; padding: 60px 0; page-break-after: always; }
+  .section-break { page-break-before: always; margin-top: 20px; }
+  .table-wrapper { margin: 16px 0; overflow: visible; }
+  table { box-shadow: none; font-size: 8pt; }
+  .module-card { break-inside: avoid; box-shadow: none; border: 1px solid #ccc; }
+  .numbered-list > li { break-inside: avoid; box-shadow: none; }
+  .roadmap-step { break-inside: avoid; }
+  h2, h3 { break-after: avoid; }
+  .stat-grid { break-inside: avoid; }
+  a { color: var(--ink-soft) !important; }
+  .ref-list li a { color: var(--ink-muted) !important; }
+}
+
+@page {
+  size: A4;
+  margin: 20mm 18mm;
+}
+
+/* === RESPONSIVE === */
+@media (max-width: 860px) {
+  html { font-size: 15px; }
+  .content-wrapper { padding: 0 20px 80px; }
+  .cover h1 { font-size: 2rem; }
+  .table-wrapper { margin: 24px -20px; max-width: calc(100% + 40px); }
+  .stat-grid { grid-template-columns: 1fr; }
+  .cover-meta { flex-direction: column; gap: 12px; }
+}
+</style>
+</head>
+<body>
+
+<div class="progress-bar" id="progressBar"></div>
+
+<!-- TOC Toggle -->
+<button class="toc-toggle" id="tocToggle" aria-label="Table of Contents">
+  <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="15" y2="12"/><line x1="3" y1="18" x2="18" y2="18"/></svg>
+</button>
+
+<!-- TOC Sidebar -->
+<div class="toc-overlay" id="tocOverlay"></div>
+<nav class="toc-sidebar" id="tocSidebar">
+  <div class="toc-sidebar-title">Содержание</div>
+  <a href="#executive-summary">Executive Summary</a>
+  <a href="#deep-source" class="">Deep Source Analysis</a>
+  <a href="#audience-demand">Audience Demand Analysis</a>
+  <a href="#male-requests" class="toc-h3">Специфика мужских запросов</a>
+  <a href="#female-requests" class="toc-h3">Специфика женских запросов</a>
+  <a href="#couple-dynamics" class="toc-h3">Динамика пары</a>
+  <a href="#competency-profile">Профиль компетенций специалиста</a>
+  <a href="#knowledge-architecture">Knowledge Architecture</a>
+  <a href="#learning-roadmap">Learning Roadmap</a>
+  <a href="#educational-program">Foundation for Educational Program</a>
+  <a href="#module1" class="toc-h3">Модуль 1: Биомедицинский фундамент</a>
+  <a href="#module2" class="toc-h3">Модуль 2: Архитектура желания</a>
+  <a href="#module3" class="toc-h3">Модуль 3: Эротический интеллект</a>
+  <a href="#module4" class="toc-h3">Модуль 4: Соматическая сексология</a>
+  <a href="#module5" class="toc-h3">Модуль 5: Инклюзия и сложные сценарии</a>
+  <a href="#research-gaps">Gaps for Further Research</a>
+  <a href="#references">Источники</a>
+</nav>
+
+<!-- ===== COVER ===== -->
+<header class="cover">
+  <div class="cover-content">
+    <div class="cover-label">Аналитический отчёт &middot; 2026</div>
+    <div class="cover-rule"></div>
+    <h1>Фундаментальная архитектура знаний в клинической сексологии</h1>
+    <p class="cover-subtitle">Междисциплинарный анализ и методология подготовки специалистов высшего звена</p>
+    <div class="cover-meta">
+      <span>
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+        37 источников
+      </span>
+      <span>
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        Апрель 2026
+      </span>
+      <span>
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg>
+        AASECT &amp; IICS
+      </span>
+    </div>
+  </div>
+  <div class="cover-scroll-hint">
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+</header>
+
+<!-- ===== CONTENT ===== -->
+<main class="content-wrapper">
+
+  <!-- SECTION 1: Executive Summary -->
+  <div class="section-break"><span class="section-number">I</span></div>
+  <h2 id="executive-summary">
+    <span class="h2-subtitle">Executive Summary</span>
+    Ключевые инсайты и главные противоречия в текущем поле знаний
+  </h2>
+
+  <p class="lead">Современная клиническая сексология находится на этапе беспрецедентного методологического транзита, обусловленного радикальными сдвигами в демографическом поведении, нейробиологических открытиях и переоценке классических терапевтических парадигм.</p>
+
+  <p>Ранее доминирующая биомедицинская модель, ориентированная исключительно на физиологические механизмы генитальных дисфункций, окончательно уступает место комплексной <strong>биопсихосоциальной парадигме</strong>. Эта новая архитектура знаний требует от специалиста глубокой интеграции данных урологии, эндокринологии, нейробиологии, системной семейной психотерапии и соматических практик. Анализ актуальных исследований и сертификационных образовательных стандартов, таких как протоколы <strong>AASECT</strong> и <strong>IICS</strong>, выявляет острую системную потребность в подготовке специалистов принципиально нового типа.</p>
+
+  <div class="callout">
+    <div class="callout-label">Ключевое противоречие</div>
+    <p style="margin-bottom:0">Выраженный диссонанс между стремительным накоплением объективных нейробиологических данных и теми устаревшими концепциями, которые продолжают массово транслироваться в популярной психологии. В частности &mdash; глубокий конфликт между жестким <strong>биологическим детерминизмом</strong> (теория &laquo;половой конституции&raquo;) и современными моделями <strong>нейропластичности</strong>, конкордантности возбуждения и концепцией ответного (реактивного) влечения.</p>
+  </div>
+
+  <div class="stat-grid">
+    <div class="stat-card">
+      <div class="stat-value">9.3%</div>
+      <div class="stat-label">взрослых в США идентифицируют себя как LGBTQ+ (Gallup, 2024)</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value">55% &rarr; 37%</div>
+      <div class="stat-label">снижение доли занимающихся сексом еженедельно (1990 &rarr; 2024)</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value">12.8 &rarr; 5 ч</div>
+      <div class="stat-label">сокращение еженедельного социального взаимодействия вживую</div>
+    </div>
+  </div>
+
+  <p>Среди поколения Z (1997&ndash;2006 г.р.) более <strong>20%</strong> идентифицируют себя как LGBTQ+. Отмечается колоссальный гендерный разрыв: доля молодых женщин выросла более чем в три раза за последнее десятилетие, опережая аналогичный показатель среди мужчин почти на 20 процентных пунктов.</p>
+
+  <p>На фоне социальной изоляции возрастает количество запросов на клиническую терапию расстройств сексуального интереса и возбуждения (<strong>SIAD</strong>), а также проблем с эректильной дисфункцией. Последняя стремительно &laquo;молодеет&raquo; под воздействием двух параллельных эпидемий: <strong>метаболического синдрома</strong> у старших когорт и <strong>нейробиологической десенсибилизации</strong>, вызванной цифровыми зависимостями, у молодых мужчин.</p>
+
+
+  <!-- SECTION 2: Deep Source Analysis -->
+  <div class="section-break"><span class="section-number">II</span></div>
+  <h2 id="deep-source">
+    <span class="h2-subtitle">Deep Source Analysis</span>
+    Критический аудит и классификация знаний
+  </h2>
+
+  <p>Синтез <strong>37 проанализированных</strong> академических, клинических и медийных источников требует их строгой эпистемологической фильтрации. Весь массив классифицирован по пяти уровням достоверности:</p>
+
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th style="width:22%">Категория</th>
+          <th style="width:30%">Характеристика</th>
+          <th>Примеры и клиническое значение</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>1. Научно обоснованное</strong><br><span style="font-size:0.72rem;color:var(--teal)">(Доказательная база)</span></td>
+          <td>Факты, подтверждённые контролируемыми исследованиями, метаанализами в нейробиологии, урологии, кардиологии, эндокринологии</td>
+          <td><strong>ЭД и CVD:</strong> &laquo;Гипотеза размера артерий&raquo; &mdash; ЭД предшествует ишемической болезни сердца на 3 года. <strong>Нейрохимия привязанности:</strong> fMRI доказывает независимость трёх систем: вожделения, романтического влечения и привязанности. <strong>Ятрогенные дисфункции:</strong> СИОЗС вызывают аноргазмию в 30&ndash;80% случаев.</td>
+        </tr>
+        <tr>
+          <td><strong>2. Частично корректное</strong><br><span style="font-size:0.72rem;color:var(--gold)">(Эвристики)</span></td>
+          <td>Рабочие метафоры и популярные типологии с высокой валидностью для психообразования, но без строгой диагностической ценности</td>
+          <td><strong>Эстер Перель:</strong> парадокс безопасности и свободы в долгосрочных браках. <strong>Erotic Blueprints (Jaiya):</strong> 5 профилей &mdash; полезны для расширения эротического словаря, но не имеют валидированной психометрической базы. <strong>Половая конституция (Васильченко):</strong> устарела, игнорирует модель ответного влечения.</td>
+        </tr>
+        <tr>
+          <td><strong>3. Сомнительное</strong><br><span style="font-size:0.72rem;color:var(--accent)">(Анекдотичный опыт)</span></td>
+          <td>Утверждения на базе личной практики без репрезентативной выборки и контрольных групп</td>
+          <td>Обобщения, сводящие сложные биосоциальные процессы к гендерным стереотипам (&laquo;мужчины генетически полигамны, а женщины моногамны&raquo;).</td>
+        </tr>
+        <tr>
+          <td><strong>4. Псевдоэкспертное</strong><br><span style="font-size:0.72rem;color:var(--accent-deep)">(Манипулятивное)</span></td>
+          <td>Токсичные установки, патологизация нормы ради коммерческой выгоды, маркетинговые уловки</td>
+          <td>Идеи о &laquo;норме&raquo; частоты секса. Мифы об обязательной &laquo;гигиене&raquo; влагалищных выделений. Манипулятивные техники &laquo;подсаживания&raquo; на окситоцин.</td>
+        </tr>
+        <tr>
+          <td><strong>5. Зоны верификации</strong><br><span style="font-size:0.72rem;color:var(--blue-clinical)">(Требуют исследований)</span></td>
+          <td>Перспективные гипотезы без сформировавшегося научного консенсуса. Интерес для PhD-программ</td>
+          <td><strong>Порнография:</strong> долгосрочные изменения нейропластичности. <strong>ИИ:</strong> влияние на формирование сексуальных сценариев. <strong>Гендерный дефицит:</strong> лишь 4% публикаций анализируют гендерно-специфические последствия.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="table-caption">Таблица 1. Эпистемологическая классификация источников по уровням достоверности</p>
+
+  <div class="callout callout-teal">
+    <div class="callout-label">Методологическая заметка</div>
+    <p style="margin-bottom:0">Категории 1 и 2 формируют базис образовательной программы. Анализ категорий 3 и 4 необходим для обучения навыкам критического мышления. Категория 5 определяет траектории для докторских диссертаций.</p>
+  </div>
+
+
+  <!-- SECTION 3: Audience Demand Analysis -->
+  <div class="section-break"><span class="section-number">III</span></div>
+  <h2 id="audience-demand">
+    <span class="h2-subtitle">Audience Demand Analysis</span>
+    Типология проблем и скрытых болей современных мужчин и женщин
+  </h2>
+
+  <p>Ядро клиентов секс-терапевтов сегодня составляют миллениалы и представители поколения X. Возрастная когорта 18&ndash;25 лет парадоксальным образом исчезает из системной парной терапии, демонстрируя тенденцию к снижению межличностной сексуальной активности в пользу цифровых суррогатов.</p>
+
+  <h3 id="male-requests">Специфика мужских запросов: от кардиоваскулярной патологии до нейробиологической десенсибилизации</h3>
+
+  <p>Ключевым запросом остается <strong>эректильная дисфункция</strong>, затрагивающая более 52% мужчин в США, а также преждевременная эякуляция. Современный специалист обязан распознавать два фундаментально разных сценария:</p>
+
+  <ol class="numbered-list">
+    <li>
+      <span class="item-title">Биомедицинский профиль (Метаболический синдром)</span>
+      <p>У мужчин &gt;40 лет или с повышенным ИМТ &mdash; ЭД чаще всего является <strong>соматическим маркером</strong>. Ожирение, диабет и гипертония поражают эндотелий, снижая выработку оксида азота (NO). Поскольку пенильные артерии (1&ndash;2 мм) значительно тоньше коронарных (3&ndash;4 мм), ЭД выступает как <em>&laquo;канарейка в угольной шахте&raquo;</em> для кардиолога. Обязательно направление на кардиоскрининг до назначения ФДЭ-5.</p>
+    </li>
+    <li>
+      <span class="item-title">Нейробиологический профиль (Porn-Induced ED &mdash; PIED)</span>
+      <p>У молодых мужчин дисфункция всё чаще носит <strong>психогенный и аддиктивный характер</strong>. Постоянная стимуляция дофаминергической системы приводит к развитию толерантности. Доказано снижение естественной габитуации, сенсибилизация к экстремальным стимулам и нарушение баланса возбуждающих/тормозящих нейронных контуров. fNIRS показывает гиперактивность парасимпатической системы и изменение связности в дорсолатеральной префронтальной коре.</p>
+    </li>
+  </ol>
+
+  <h3 id="female-requests">Специфика женских запросов: SIAD и нон-конкордантность возбуждения</h3>
+
+  <p>Женщины чаще обращаются с жалобами на стойкое снижение либидо, аноргазмию и диспареунию. Глубинной скрытой болью является <strong>непонимание собственной физиологии</strong>, навязанное культурой спонтанного влечения.</p>
+
+  <ol class="numbered-list">
+    <li>
+      <span class="item-title">Нон-конкордантность возбуждения</span>
+      <p>Фундаментальное расхождение между генитальным возбуждением (лубрикация) и субъективным сексуальным желанием. Нормализация этой концепции снимает огромный пласт стигмы.</p>
+    </li>
+    <li>
+      <span class="item-title">Ответное (реактивное) влечение</span>
+      <p>Желание возникает не до, а <em>в процессе</em> контакта, в ответ на правильные стимулы. Использование Imagined Social Situation Exercise эффективно запускает механизмы ответного желания.</p>
+    </li>
+    <li>
+      <span class="item-title">Гипертонус тазового дна и миф об упражнениях Кегеля</span>
+      <p>Многим пациенткам требуется <strong>релаксация</strong> тазового дна, а не укрепление. Гипертонус, часто связанный с хроническим стрессом или перенесённой травмой, приводит к болям и невозможности оргазма.</p>
+    </li>
+    <li>
+      <span class="item-title">Ятрогенные дисфункции</span>
+      <p>До <strong>80%</strong> пациенток на СИОЗС сталкиваются с сексуальной дисфункцией. Оральные контрацептивы могут непредсказуемо влиять на желание.</p>
+    </li>
+  </ol>
+
+  <h3 id="couple-dynamics">Динамика пары: кризис эротического интеллекта</h3>
+
+  <p>Главной проблемой на реляционном уровне является угасание сексуального желания в долгосрочных моногамных отношениях при сохраняющейся глубокой привязанности. <strong>Эстер Перель</strong> концептуализирует это как экзистенциальный конфликт:</p>
+
+  <div class="callout callout-gold">
+    <div class="callout-label">Парадокс Перель</div>
+    <p style="margin-bottom:0">Конфликт двух базовых потребностей: <strong>безопасности</strong> (привязанность, предсказуемость, надежность) и <strong>свободы</strong> (новизна, тайна, риск, игривость). Вожделение расцветает именно в пространстве неизвестного. Влюблённость активирует дофамин и тестостерон; долгосрочная связь &mdash; окситоцин и вазопрессин.</p>
+  </div>
+
+  <p>Окситоцин выступает критическим предиктором сохранения отношений: его высокий уровень коррелирует с интерактивной реципрокностью, увеличивает позитивную коммуникацию при конфликтах и значительно <strong>снижает кортизол</strong>. Терапевтический запрос формулируется как возвращение игровой, поэтической составляющей сексуальности.</p>
+
+
+  <!-- SECTION 4: Competency Profile -->
+  <div class="section-break"><span class="section-number">IV</span></div>
+  <h2 id="competency-profile">
+    <span class="h2-subtitle">Competency Profile</span>
+    Профиль компетенций &laquo;сильного специалиста&raquo;
+  </h2>
+
+  <p>Клинический сексолог высшего уровня (Certified Psychosexual Therapist), соответствующий стандартам AASECT и IICS, обязан интегрировать знания на стыке следующих областей:</p>
+
+  <ol class="numbered-list">
+    <li>
+      <span class="item-title">Анатомия и Медицина (Урология, Эндокринология, Фармакология)</span>
+      <p><strong>Компетенции:</strong> Глубокое понимание анатомии, физиологии репродуктивной системы, механизмов эндотелиальной функции и гормональных осей.</p>
+      <p><strong>Связи:</strong> Отличать психогенную ЭД от сосудистой. Понимать влияние снижения свободного тестостерона или повышения пролактина на дофаминергические пути. Знать протоколы коррекции побочных эффектов СИОЗС (бупропион, &laquo;лекарственные каникулы&raquo;).</p>
+    </li>
+    <li>
+      <span class="item-title">Клиническая Психотерапия (КБТ, Травматерапия, EMDR)</span>
+      <p><strong>Компетенции:</strong> Работа с диссоциативными расстройствами, ПТСР, последствиями сексуализированного насилия.</p>
+      <p><strong>Связи:</strong> Трансформация психологической травмы в соматический мышечный зажим (вагинизм как рефлекторная защитная дуга). Протоколы десенсибилизации и КБТ для снижения performance anxiety.</p>
+    </li>
+    <li>
+      <span class="item-title">Системная Парная Терапия и Коммуникация</span>
+      <p><strong>Компетенции:</strong> Навигация межличностных конфликтов, терапия измен, desire discrepancy.</p>
+      <p><strong>Связи:</strong> Использование окситоциновых петель обратной связи &mdash; стратегии, которые биологически снижают стрессовую реактивность (кортизол) и способствуют конструктивному разрешению споров.</p>
+    </li>
+    <li>
+      <span class="item-title">Педагогика и Половое Просвещение (Sexuality Education)</span>
+      <p><strong>Компетенции:</strong> Психоэдукация по онтогенезу сексуальности на протяжении всей жизни (от младенчества до геронтологии), вопросы ориентации и гендерной идентичности.</p>
+      <p><strong>Связи:</strong> Нормализация возрастных изменений и адаптация сексуальных сценариев пар с хроническими заболеваниями.</p>
+    </li>
+    <li>
+      <span class="item-title">Телесно-ориентированные практики (Somatic Sexology)</span>
+      <p><strong>Компетенции:</strong> Соматическая осознанность (mindfulness), тело как инструмент исцеления.</p>
+      <p><strong>Связи:</strong> Диафрагмальное дыхание для управления тонусом тазового дна. &laquo;Колесо согласия&raquo; (Wheel of Consent) Бетти Мартин: четыре квадранта (Taking, Allowing, Serving, Accepting) для работы с границами и возвращения телесной субъектности.</p>
+    </li>
+  </ol>
+
+
+  <!-- SECTION 5: Knowledge Architecture -->
+  <div class="section-break"><span class="section-number">V</span></div>
+  <h2 id="knowledge-architecture">
+    <span class="h2-subtitle">Knowledge Architecture</span>
+    Детализированная иерархия блоков знаний
+  </h2>
+
+  <p>Архитектура междисциплинарных знаний делится на четыре макроуровня, используя метафору IT-системы:</p>
+
+  <div style="margin: 32px 0; display: flex; flex-direction: column; gap: 6px;">
+    <div class="arch-level l1">
+      <div class="arch-level-tag">LAYER 1 &middot; HARDWARE</div>
+      <div class="arch-level-title">Фундамент: Биология, биохимия, рефлекторная дуга</div>
+      <ul class="styled-list">
+        <li><strong>Сексуальная и репродуктивная анатомия (CLS 701):</strong> строение гениталий, физиология циклов, процессы эякуляции, гормональные профили, циклы Мастерсов и Джонсон / Каплан</li>
+        <li><strong>Нейроэндокринология:</strong> три мозговые системы по Х. Фишер &mdash; вожделение (тестостерон/эстроген), романтическое влечение (дофамин/норадреналин/серотонин), привязанность (окситоцин/вазопрессин)</li>
+        <li><strong>Сосудистая гемодинамика:</strong> оксид азота, вазодилатация, лубрикация, вазоконгестия, гипотеза размера артерий</li>
+        <li><strong>Нейрофизиология и нейропластичность:</strong> ЦНС и ПНС, соматический контроль диафрагмы и тазового дна, формирование новых синаптических связей под воздействием сверхстимулов</li>
+      </ul>
+    </div>
+
+    <div class="arch-level l2">
+      <div class="arch-level-tag">LAYER 2 &middot; FIRMWARE</div>
+      <div class="arch-level-title">Психологические надстройки: Установки, стыд, сценарии, травмы</div>
+      <ul class="styled-list">
+        <li><strong>Психосексуальное развитие (CLS 702) и Культурные факторы (CLS 704):</strong> формирование сексуальности от детства до старости, влияние религии, медиа и табу</li>
+        <li><strong>Сексуальные сценарии и Модель двойного контроля:</strong> баланс SES/SIS по Бэнкрофту и Янссену, индивидуальные триггеры и факторы торможения</li>
+        <li><strong>Типы влечения и Нон-конкордантность:</strong> деконструкция мифа об обязательном спонтанном влечении</li>
+        <li><strong>Травма-информированность (CLS 708, CLS 715):</strong> диссоциация, ПТСР, работа с жертвами насилия, предотвращение ретравматизации</li>
+      </ul>
+    </div>
+
+    <div class="arch-level l3">
+      <div class="arch-level-tag">LAYER 3 &middot; SOFTWARE</div>
+      <div class="arch-level-title">Реляционный уровень: Коммуникация, динамика желания, границы</div>
+      <ul class="styled-list">
+        <li><strong>Межличностная динамика (CLS 707):</strong> теории Стернберга, Готтмана, Перель. Парадокс безопасности и страсти. Поддержание эротического напряжения</li>
+        <li><strong>Колесо согласия (Wheel of Consent):</strong> четыре квадранта Бетти Мартин &mdash; исцеление коммуникации, возвращение контроля</li>
+        <li><strong>Конфликт-менеджмент и окситоциновые петли:</strong> позитивная коммуникация &rarr; снижение кортизола &rarr; укрепление привязанности</li>
+      </ul>
+    </div>
+
+    <div class="arch-level l4">
+      <div class="arch-level-tag">LAYER 4 &middot; ADVANCED</div>
+      <div class="arch-level-title">Специализация: Клиническая патология и узкие ниши</div>
+      <ul class="styled-list">
+        <li><strong>Клинические дисфункции и фармакология (CLS 705, 716E):</strong> строгая диагностика по DSM-5 (SIAD, вагинизм, диспареуния, ЭД, ПЭ)</li>
+        <li><strong>Гендерная идентичность (CLS 703, TGT 701-710):</strong> гендерный спектр, minority stress, аффирмативная терапия, детранзиция</li>
+        <li><strong>Аддикции (BSA 701-707, CLS 720E):</strong> коморбидные расстройства, гиперсексуальность, интернет-порнография</li>
+        <li><strong>Судебная сексология (SOT 701-710, CLS 713):</strong> экспертиза, оценка рисков рецидива, лечение парафилий</li>
+        <li><strong>Технологии и сексуальность:</strong> соцсети, ИИ-компаньоны, виртуальная реальность, алгоритмические паттерны</li>
+      </ul>
+    </div>
+  </div>
+
+
+  <!-- SECTION 6: Learning Roadmap -->
+  <div class="section-break"><span class="section-number">VI</span></div>
+  <h2 id="learning-roadmap">
+    <span class="h2-subtitle">Learning Roadmap</span>
+    Пошаговая траектория развития эксперта
+  </h2>
+
+  <p>Проектирование обучения по стандартам AASECT (от 150 часов) или докторским программам IICS (12+ месяцев плюс диссертация):</p>
+
+  <div style="margin: 32px 0;">
+    <div class="roadmap-step" data-step="I">
+      <div class="step-title">Фундаментальная база (Knowledge Acquisition)</div>
+      <p style="font-size:0.88rem;color:var(--ink-soft)"><strong>Изучать:</strong> 17 ядерных зон знаний AASECT и базовые модули IICS (CLS 701, 702, 704, 706). Анатомия, физиология, нейроэндокринология.</p>
+      <p style="font-size:0.88rem;color:var(--ink-soft)"><strong>Цель:</strong> абсолютно твёрдый биомедицинский и социокультурный фундамент.</p>
+      <div class="step-meta">
+        <span class="step-tag">Письменные экзамены</span>
+        <span class="step-tag teal">CLS 701, 702, 704, 706</span>
+      </div>
+    </div>
+
+    <div class="roadmap-step" data-step="II">
+      <div class="step-title">Трансформация установок (SAR)</div>
+      <p style="font-size:0.88rem;color:var(--ink-soft)"><strong>Изучать:</strong> Sexual Attitude Reassessment &mdash; минимум 14 часов погружения.</p>
+      <p style="font-size:0.88rem;color:var(--ink-soft)"><strong>Цель:</strong> деконструкция собственных предубеждений и формирование безоценочной клинической позиции.</p>
+      <div class="step-meta">
+        <span class="step-tag">Рефлексивное эссе</span>
+        <span class="step-tag teal">14+ часов SAR</span>
+      </div>
+    </div>
+
+    <div class="roadmap-step" data-step="III">
+      <div class="step-title">Клиническая диагностика (Clinical Assessment)</div>
+      <p style="font-size:0.88rem;color:var(--ink-soft)"><strong>Изучать:</strong> CLS 705 (Диагностика дисфункций), CLS 708 (Виктимология). Психосексуальное развитие, травма-информированность, DSM-5.</p>
+      <p style="font-size:0.88rem;color:var(--ink-soft)"><strong>Критерий:</strong> способность за 50 минут интервью отличить органическую патологию от психогенной тревоги.</p>
+      <div class="step-meta">
+        <span class="step-tag">DSM-5 диагностика</span>
+        <span class="step-tag teal">CLS 705, 708</span>
+      </div>
+    </div>
+
+    <div class="roadmap-step" data-step="IV">
+      <div class="step-title">Инструментарий вмешательства (Therapeutic Modalities)</div>
+      <p style="font-size:0.88rem;color:var(--ink-soft)"><strong>Изучать:</strong> CLS 711 (Этика), CLS 712 (Лечение). Парная терапия, соматическая сексология, Wheel of Consent, протоколы КБТ.</p>
+      <p style="font-size:0.88rem;color:var(--ink-soft)"><strong>Критерий:</strong> проведение ролевых сессий с синтезом когнитивных рефреймингов и соматических интервенций.</p>
+      <div class="step-meta">
+        <span class="step-tag">Планы лечения</span>
+        <span class="step-tag teal">CLS 711, 712</span>
+      </div>
+    </div>
+
+    <div class="roadmap-step" data-step="V">
+      <div class="step-title">Клинический практикум (Supervision &amp; Case Management)</div>
+      <p style="font-size:0.88rem;color:var(--ink-soft)"><strong>Изучать:</strong> 60+ часов подготовки по ведению клиентов. CLS 801 (Клиническая супервизия), разбор кейсов.</p>
+      <p style="font-size:0.88rem;color:var(--ink-soft)"><strong>Цель:</strong> безопасная этичная практика. Навык междисциплинарного referral process.</p>
+      <div class="step-meta">
+        <span class="step-tag">60+ часов практики</span>
+        <span class="step-tag teal">CLS 801</span>
+      </div>
+    </div>
+
+    <div class="roadmap-step" data-step="VI">
+      <div class="step-title">Продвинутые специализации и PhD</div>
+      <p style="font-size:0.88rem;color:var(--ink-soft)"><strong>Изучать:</strong> выбор узкого трека: поведенческие аддикции (BSA), терапевтическое гендерное обучение (TGT) или судебная сексология (SOT).</p>
+      <p style="font-size:0.88rem;color:var(--ink-soft)"><strong>Цель:</strong> экспертность экстра-класса и вклад в развитие науки через докторскую диссертацию.</p>
+      <div class="step-meta">
+        <span class="step-tag">Doctoral Dissertation</span>
+        <span class="step-tag teal">BSA / TGT / SOT</span>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- SECTION 7: Educational Program -->
+  <div class="section-break"><span class="section-number">VII</span></div>
+  <h2 id="educational-program">
+    <span class="h2-subtitle">Foundation for Educational Program</span>
+    Набросок модулей курса и кейс-менеджмент
+  </h2>
+
+  <p>Модульная структура базового курса подготовки на основе анализа самых частых запросов аудитории. Курс жёстко разделяет зоны компетенции психолога и врача.</p>
+
+  <div class="module-card" id="module1">
+    <div class="module-card-header">
+      <div class="module-card-number">01</div>
+      <div class="module-card-title">Биомедицинский фундамент и границы компетенции</div>
+    </div>
+    <div class="module-card-body">
+      <p><strong>Содержание:</strong> Анатомия малого таза, нейробиология трёх систем полового влечения, эндокринология (тестостерон, пролактин, эстроген, окситоцин), гипотеза размера артерий и сосудистая динамика.</p>
+      <h4>Кейс-менеджмент: Красные флаги</h4>
+      <p>Обучение строгому алгоритму перенаправления клиента к врачам <em>до</em> начала психологических интервенций:</p>
+    </div>
+  </div>
+
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th style="width:24%">Симптом клиента</th>
+          <th style="width:22%">Медицинский &laquo;красный флаг&raquo;</th>
+          <th style="width:20%">Перенаправление</th>
+          <th>Обоснование</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>ЭД у мужчины &gt;40, высокий ИМТ, курение</td>
+          <td>Метаболический синдром, CVD, Диабет</td>
+          <td>Уролог, Кардиолог, Терапевт</td>
+          <td>ЭД является предиктором атеросклероза за 3 года до инфаркта. Назначение ФДЭ-5 без кардиоскрининга опасно для жизни.</td>
+        </tr>
+        <tr>
+          <td>Резкое падение либидо, аноргазмия, задержка эякуляции</td>
+          <td>Ятрогенная дисфункция (СИОЗС)</td>
+          <td>Психиатр</td>
+          <td>Серотонин ингибирует либидо в 30&ndash;80% случаев. Требуется коррекция дозы, замена на бупропион.</td>
+        </tr>
+        <tr>
+          <td>Хроническая тазовая боль, тяжёлая диспареуния</td>
+          <td>Эндометриоз, интерстициальный цистит, ЗППП</td>
+          <td>Гинеколог, Уролог</td>
+          <td>Строгое исключение воспалений и структурных аномалий до начала психотерапии.</td>
+        </tr>
+        <tr>
+          <td>Внезапное полное отсутствие либидо и эрекции</td>
+          <td>Пролактинома, тяжёлый гипогонадизм</td>
+          <td>Эндокринолог, Невролог</td>
+          <td>Патологически высокий пролактин подавляет тестостерон. Любая психотерапия будет бессильна.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="table-caption">Таблица 2. Алгоритм маршрутизации: Красные флаги для обязательного перенаправления к врачу</p>
+
+  <div class="module-card" id="module2">
+    <div class="module-card-header">
+      <div class="module-card-number">02</div>
+      <div class="module-card-title">Архитектура желания и нейропластичность возбуждения</div>
+    </div>
+    <div class="module-card-body">
+      <p><strong>Содержание:</strong> Парадигма спонтанного vs. ответного влечения. Модель двойного контроля (SIS/SES). Нон-конкордантность возбуждения. Влияние интернет-порно на дофаминовую систему.</p>
+      <p><strong>Практика:</strong> Картирование индивидуальных триггеров и &laquo;тормозов&raquo;. Imagined Social Situation Exercise. Психоэдукация для радикального снятия стигмы.</p>
+    </div>
+  </div>
+
+  <div class="module-card" id="module3">
+    <div class="module-card-header">
+      <div class="module-card-number">03</div>
+      <div class="module-card-title">Эротический интеллект в паре: преодоление системной рутины</div>
+    </div>
+    <div class="module-card-body">
+      <p><strong>Содержание:</strong> Парадоксы Эстер Перель: конфликт между слиянием и автономией. Стратегии восстановления доверия после измены.</p>
+      <p><strong>Практика:</strong> Продвинутые коммуникативные техники. &laquo;Окситоциновые петли&raquo;: вербальная благодарность, эмпатичное слушание &rarr; снижение кортизола &rarr; повышение реципрокности.</p>
+    </div>
+  </div>
+
+  <div class="module-card" id="module4">
+    <div class="module-card-header">
+      <div class="module-card-number">04</div>
+      <div class="module-card-title">Соматическая сексология и телесные границы</div>
+    </div>
+    <div class="module-card-body">
+      <p><strong>Содержание:</strong> Роль автономной нервной системы. Формирование телесных зажимов при ПТСР и хроническом стрессе.</p>
+      <p><strong>Практика:</strong></p>
+      <ul class="styled-list">
+        <li><strong>Дыхательные протоколы:</strong> синхронизация грудной диафрагмы и мышц тазового дна. Глубокая релаксация (в противовес вредному универсальному укреплению &laquo;по Кегелю&raquo;).</li>
+        <li><strong>Колесо согласия (Wheel of Consent):</strong> четыре квадранта по Бетти Мартин. Способность аутентично запрашивать желаемое, безопасно принимать отказы и устанавливать границы без чувства вины.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="module-card" id="module5">
+    <div class="module-card-header">
+      <div class="module-card-number">05</div>
+      <div class="module-card-title">Социально-культурные контексты, инклюзия и сложные сценарии</div>
+    </div>
+    <div class="module-card-body">
+      <p><strong>Содержание:</strong> Адаптация к старению, инвалидности и хроническим болям. Работа с LGBTQ+ спектром. БДСМ и формы этичной немоногамии (CNM).</p>
+      <p><strong>Практика:</strong> Отработка безоценочной клинической позиции. Этические кейсы &mdash; конфликт консервативных ценностей семьи с негетеронормативной идентичностью подростка.</p>
+    </div>
+  </div>
+
+
+  <!-- SECTION 8: Research Gaps -->
+  <div class="section-break"><span class="section-number">VIII</span></div>
+  <h2 id="research-gaps">
+    <span class="h2-subtitle">Gaps for Further Research</span>
+    Зоны верификации и &laquo;белые пятна&raquo; науки
+  </h2>
+
+  <ol class="numbered-list">
+    <li>
+      <span class="item-title">Гендерный дефицит в клинических испытаниях</span>
+      <p>Лишь ~4% медицинских публикаций полноценно анализируют гендерно-специфические различия в патофизиологии и фармакологии. Критическое &laquo;белое пятно&raquo; в понимании побочных эффектов на сексуальную функцию.</p>
+    </li>
+    <li>
+      <span class="item-title">Нейропластичность и аддиктология порнографии</span>
+      <p>Острое негативное влияние на стриатум доказано, однако механизмы и хронологические рамки восстановления (reboot) при полном отказе изучены недостаточно. Нужны масштабные лонгитюдные фМРТ-исследования.</p>
+    </li>
+    <li>
+      <span class="item-title">Приоритеты лечения SIAD</span>
+      <p>Разрыв между тем, что исследуют учёные, и тем, что считают приоритетным пациенты. Острая потребность в смещении фокуса с медикаментозных решений на комплексные биопсихофизиологические стратегии.</p>
+    </li>
+    <li>
+      <span class="item-title">Генеративный ИИ и сексуальность</span>
+      <p>AASECT включает ИИ как обязательную зону знаний (CKA K), однако эмпирическая клиническая база влияния ИИ-компаньонов и VR на стили привязанности и эротические сценарии поколения Z практически отсутствует.</p>
+    </li>
+    <li>
+      <span class="item-title">SRHR в гуманитарных кризисах</span>
+      <p>Острейший дефицит прикладных исследований по внедрению практик сексуального здоровья в зонах конфликтов и лагерях беженцев. Необходимы адаптированные протоколы предотвращения насилия.</p>
+    </li>
+  </ol>
+
+  <div class="callout">
+    <div class="callout-label">Заключение</div>
+    <p style="margin-bottom:0">Настоящий аналитический отчёт формирует всеобъемлющую междисциплинарную архитектуру компетенций. Внедрение этой научно выверенной структуры в образовательный процесс обеспечит подготовку специалистов, способных осуществлять высокоэффективную, безопасную и этически безупречную помощь в сфере сексуального здоровья.</p>
+  </div>
+
+
+  <!-- REFERENCES -->
+  <div class="references" id="references">
+    <h2>Список использованных источников</h2>
+    <ol class="ref-list">
+      <li><span class="ref-num">1.</span>Core Knowledge Areas | AASECT. <a href="https://www.aasect.org/certification/core-knowledge-areas">aasect.org</a></li>
+      <li><span class="ref-num">2.</span>Psychosexual Health and Sexual Medicine in Consultation&ndash;Liaison Psychiatry &mdash; PMC. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9122165/">pmc.ncbi.nlm.nih.gov</a></li>
+      <li><span class="ref-num">3.</span>Certificate in Sex Therapy | AASECT. <a href="https://www.aasect.org/certificate-sex-therapy">aasect.org</a></li>
+      <li><span class="ref-num">4.</span>Catalog &mdash; International Institute of Clinical Sexology. <a href="https://www.clinicalsexologyphd.org/catalog">clinicalsexologyphd.org</a></li>
+      <li><span class="ref-num">5.</span>Neuroscience of Internet Pornography Addiction: A Review and Update &mdash; PMC. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4600144/">pmc.ncbi.nlm.nih.gov</a></li>
+      <li><span class="ref-num">6.</span>Intranasal oxytocin increases positive communication and reduces cortisol levels during couple conflict &mdash; PubMed. <a href="https://pubmed.ncbi.nlm.nih.gov/19027101/">pubmed.ncbi.nlm.nih.gov</a></li>
+      <li><span class="ref-num">7.</span>Sexual Constitution and Sexual Biography &mdash; OUCI. <a href="https://ouci.dntb.gov.ua/en/works/4zPjXd19/">ouci.dntb.gov.ua</a></li>
+      <li><span class="ref-num">8.</span>Sexual Constitution and Sexual Biography &mdash; Zenodo. <a href="https://zenodo.org/records/11472577">zenodo.org</a></li>
+      <li><span class="ref-num">9.</span>There's a Difference: Types of Desire &mdash; ReSpark. <a href="https://respark.co/blog/theres-a-difference-varying-levels-of-desire/">respark.co</a></li>
+      <li><span class="ref-num">10.</span>Sexual arousal and desire: interrelations and responses to three modalities &mdash; PubMed. <a href="https://pubmed.ncbi.nlm.nih.gov/22788995/">pubmed.ncbi.nlm.nih.gov</a></li>
+      <li><span class="ref-num">11.</span>Your Blueprint for Pleasure: Discover the 5 Erotic Types &mdash; Jaiya. <a href="https://www.barnesandnoble.com/w/your-blueprint-for-pleasure-jaiya/1143475140">barnesandnoble.com</a></li>
+      <li><span class="ref-num">12.</span>Podcast: What Is Your Erotic Blueprint? &mdash; Commune. <a href="https://www.onecommune.com/blog/podcast-what-is-your-erotic-blueprint-with-jaiya">onecommune.com</a></li>
+      <li><span class="ref-num">13.</span>SSRI-Induced Sexual Dysfunction: Current Management Perspectives &mdash; PMC. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7182464/">pmc.ncbi.nlm.nih.gov</a></li>
+      <li><span class="ref-num">14.</span>LGBTQ+ Identification in U.S. Rises to 9.3% &mdash; Gallup. <a href="https://news.gallup.com/poll/656708/lgbtq-identification-rises.aspx">news.gallup.com</a></li>
+      <li><span class="ref-num">15.</span>What's Behind the Rapid Rise in LGBTQ Identity? &mdash; SCAL. <a href="https://www.americansurveycenter.org/newsletter/whats-behind-the-rapid-rise-in-lgbtq-identity/">americansurveycenter.org</a></li>
+      <li><span class="ref-num">16.</span>Adults are having less sex than ever &mdash; IFS. <a href="https://ifstudies.org/in-the-news/adults-are-having-less-sex-than-ever-with-gen-z-seeing-the-steepest-decline-study">ifstudies.org</a></li>
+      <li><span class="ref-num">17.</span>Research priorities: women with SIAD and their partners &mdash; PubMed. <a href="https://pubmed.ncbi.nlm.nih.gov/39301915/">pubmed.ncbi.nlm.nih.gov</a></li>
+      <li><span class="ref-num">18.</span>Erectile dysfunction, metabolic syndrome, and cardiovascular risks &mdash; TAU. <a href="https://tau.amegroups.org/article/view/12125/html">tau.amegroups.org</a></li>
+      <li><span class="ref-num">19.</span>Pornography Consumption and Cognitive-Affective Distress &mdash; PMC. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10399954/">pmc.ncbi.nlm.nih.gov</a></li>
+      <li><span class="ref-num">20.</span>Erectile Dysfunction Treatment &mdash; Dr. Mohit Khera. <a href="https://drmohitkhera.com/patient-conditions/erectile-dysfunction/">drmohitkhera.com</a></li>
+      <li><span class="ref-num">21.</span>The Science of Love and Attachment &mdash; Psychology Today. <a href="https://www.psychologytoday.com/us/blog/the-mindful-self-express/201603/the-science-love-and-attachment">psychologytoday.com</a></li>
+      <li><span class="ref-num">22.</span>Defining the Brain Systems of Lust, Romantic Attraction and Attachment &mdash; Dr. Helen Fisher. <a href="https://www.helenfisher.com/downloads/articles/14defining.pdf">helenfisher.com</a></li>
+      <li><span class="ref-num">23.</span>Diagnosis and Treatment of Female Sexual Dysfunction &mdash; AAFP. <a href="https://www.aafp.org/pubs/afp/issues/2008/0301/p635.html">aafp.org</a></li>
+      <li><span class="ref-num">24.</span>Sexual Dysfunction in Women: A Practical Approach &mdash; AAFP. <a href="https://www.aafp.org/pubs/afp/issues/2015/0815/p281.html">aafp.org</a></li>
+      <li><span class="ref-num">25.</span>Management of Antidepressant-Induced Sexual Dysfunction &mdash; PMC. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12433685/">pmc.ncbi.nlm.nih.gov</a></li>
+      <li><span class="ref-num">26.</span>Books | Esther Perel. <a href="https://www.estherperel.com/books">estherperel.com</a></li>
+      <li><span class="ref-num">27.</span>Unlocking Erotic Intelligence &mdash; USC Dornsife. <a href="https://dornsife.usc.edu/news/stories/unlocking-erotic-intelligence/">dornsife.usc.edu</a></li>
+      <li><span class="ref-num">28.</span>Libido and Sexual Constitution &mdash; Sequoia Health. <a href="https://sequoia.health/articles/sexual-constitution-and-libido-what-is-it-and-what-is-the-difference">sequoia.health</a></li>
+      <li><span class="ref-num">29.</span>Sexual Desire and Sexual Arousal &mdash; Sex Positive Psychology. <a href="http://sexpositivepsychology.com.au/blog/2017/6/25/sexual-desire-and-sexual-arousal-same-or-different">sexpositivepsychology.com.au</a></li>
+      <li><span class="ref-num">30.</span>Dr. Rena Malik: Improving Sexual &amp; Urological Health &mdash; Huberman Lab. <a href="https://podcastnotes.org/huberman-lab/dr-rena-malik-improving-sexual-urological-health-in-males-and-females-huberman-lab/">podcastnotes.org</a></li>
+      <li><span class="ref-num">31.</span>Brain structure and functional connectivity associated with pornography consumption &mdash; PubMed. <a href="https://pubmed.ncbi.nlm.nih.gov/24871202/">pubmed.ncbi.nlm.nih.gov</a></li>
+      <li><span class="ref-num">32.</span>Impact of internet pornography addiction on brain function: fNIRS &mdash; PubMed. <a href="https://pubmed.ncbi.nlm.nih.gov/40309664/">pubmed.ncbi.nlm.nih.gov</a></li>
+      <li><span class="ref-num">33.</span>New Study Reveals Alarming Gaps in Research Addressing Sex Differences &mdash; NUCATS. <a href="https://www.nucats.northwestern.edu/about/news/2025/wham-woitowich.html">nucats.northwestern.edu</a></li>
+      <li><span class="ref-num">34.</span>2024 Data Insights: Who Seeks Sex Therapy &mdash; Modern Relationships. <a href="https://www.modernrelationships.net/blog/sex-therapy-insights-who-seeks-therapy">modernrelationships.net</a></li>
+      <li><span class="ref-num">35.</span>Why Arousal and Desire Don't Always Match &mdash; YouTube. <a href="https://www.youtube.com/shorts/ktQaERGl4Es">youtube.com</a></li>
+      <li><span class="ref-num">36.</span>Sexual Desire Vs. Sexual Arousal &mdash; Leigh Nor&eacute;n, MSc. <a href="https://leighnoren.medium.com/sexual-desire-vs-sexual-arousal-whats-the-difference-1f8e26289db">medium.com</a></li>
+      <li><span class="ref-num">37.</span>Pelvic Floor Muscle Function: Breathing Into Sexual Pleasure &mdash; PelvicPainRehab. <a href="https://pelvicpainrehab.com/blog/pelvic-floor-muscle-function-breathing-into-sexual-pleasure/">pelvicpainrehab.com</a></li>
+      <li><span class="ref-num">38.</span>Esther Perel: Measuring Our Erotic Intelligence | SXSW. <a href="https://sxsw.com/world/2017/esther-perel-measuring-our-erotic-intelligence/">sxsw.com</a></li>
+      <li><span class="ref-num">39.</span>Your Brain in Love, with Helen Fisher. <a href="https://thisisyourbrain.com/2022/10/s1-episode-4-your-brain-in-love/">thisisyourbrain.com</a></li>
+      <li><span class="ref-num">40.</span>Oxytocin during the initial stages of romantic attachment &mdash; PMC. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3936960/">pmc.ncbi.nlm.nih.gov</a></li>
+      <li><span class="ref-num">41.</span>Oxytocin and Social Bonds &mdash; PMC. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5734372/">pmc.ncbi.nlm.nih.gov</a></li>
+      <li><span class="ref-num">42.</span>Esther Perel &mdash; The Erotic Is an Antidote to Death | On Being. <a href="https://onbeing.org/programs/esther-perel-the-erotic-is-an-antidote-to-death/">onbeing.org</a></li>
+      <li><span class="ref-num">43.</span>Sexual Dysfunction: The Role of Clinical Psychiatry | Psychiatric Times. <a href="https://www.psychiatrictimes.com/view/sexual-dysfunction-role-clinical-psychiatry">psychiatrictimes.com</a></li>
+      <li><span class="ref-num">44.</span>Antidepressant-Induced Sexual Dysfunction: Five Management Strategies. <a href="https://www.consultant360.com/content/antidepressant-induced-sexual-dysfunction-five-management-strategies">consultant360.com</a></li>
+      <li><span class="ref-num">45.</span>Talking about S-E-X in Healthcare Settings: Let's Get Clinical &mdash; PMC. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12333857/">pmc.ncbi.nlm.nih.gov</a></li>
+      <li><span class="ref-num">46.</span>Professional Sex Therapy: Demystifying 2025 &mdash; The Cannon Institute. <a href="https://cannoninstitute.com/professional-sex-therapy/">cannoninstitute.com</a></li>
+      <li><span class="ref-num">47.</span>2025 Current Research and Trends in Couples and Sex Therapy | AASECT. <a href="https://www.aasect.org/2025-current-research-and-trends-couples-and-sex-therapy">aasect.org</a></li>
+      <li><span class="ref-num">48.</span>Relationship quality and oxytocin &mdash; BYU ScholarsArchive. <a href="https://scholarsarchive.byu.edu/cgi/viewcontent.cgi?article=6905&context=facpub">scholarsarchive.byu.edu</a></li>
+      <li><span class="ref-num">49.</span>Certification Types: Educators, Counselors, and Therapists &mdash; AASECT. <a href="https://www.aasect.org/certification-types-distinguishing-sexuality-educators-counselors-and-therapists">aasect.org</a></li>
+      <li><span class="ref-num">50.</span>Breathing and the Pelvic Floor &mdash; YouTube. <a href="https://www.youtube.com/watch?v=PJprXsSvdag">youtube.com</a></li>
+      <li><span class="ref-num">51.</span>Breathing, (S)Training and the Pelvic Floor &mdash; PMC. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9222935/">pmc.ncbi.nlm.nih.gov</a></li>
+      <li><span class="ref-num">52.</span>Wheel of Consent. <a href="https://www.artofconsent.co.uk/wheel-of-consent">artofconsent.co.uk</a></li>
+      <li><span class="ref-num">53.</span>The School of Consent. <a href="https://www.schoolofconsent.org/">schoolofconsent.org</a></li>
+      <li><span class="ref-num">54.</span>Wheel of Consent for Professionals | AASECT. <a href="https://www.aasect.org/pro-wheel-consent-professionals-10">aasect.org</a></li>
+      <li><span class="ref-num">55.</span>Impact of pornography on children and adolescents: trauma-informed approach &mdash; PMC. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12515835/">pmc.ncbi.nlm.nih.gov</a></li>
+      <li><span class="ref-num">56.</span>Wheel of Consent Workshop &mdash; Body Electric School. <a href="https://bodyelectric.org/online-shops/wheel-of-consenttm-workshop/">bodyelectric.org</a></li>
+      <li><span class="ref-num">57.</span>Clinical Sexology PhD Specializations Overview. <a href="https://www.clinicalsexologyphd.org/programs/specialties">clinicalsexologyphd.org</a></li>
+      <li><span class="ref-num">58.</span>AASECT Certification Application: Sex Therapist. <a href="https://www.aasect.org/sites/default/files/Certified%20Sex%20Therapist%20Application%20%28April%20%2720%29_0.pdf">aasect.org</a></li>
+      <li><span class="ref-num">59.</span>Clinical PhD Program &mdash; IICS. <a href="https://www.clinicalsexologyphd.org/programs/basic-clinical-sexology">clinicalsexologyphd.org</a></li>
+      <li><span class="ref-num">60.</span>AASECT Requirements for Sex Therapist Certification. <a href="https://www.aasect.org/aasect-requirements-sex-therapist-certification">aasect.org</a></li>
+      <li><span class="ref-num">61.</span>PhD Doctorate Degree in Clinical Sexology &mdash; IICS. <a href="https://www.clinicalsexologyphd.org/">clinicalsexologyphd.org</a></li>
+      <li><span class="ref-num">62.</span>How Urology Can Affect Sexual Health. <a href="https://www.urologyhealth.org/healthy-living/urologyhealth-extra/magazine-archives/winter-2021/how-urology-can-affect-sexual-health">urologyhealth.org</a></li>
+      <li><span class="ref-num">63.</span>Ep 67 &mdash; Esther Perel: Developing Erotic Intelligence &mdash; YouTube. <a href="https://www.youtube.com/watch?v=XmWKxDWNnrg">youtube.com</a></li>
+      <li><span class="ref-num">64.</span>Advanced Pelvic Floor Breathing: A Somatic Approach. <a href="https://www.brettlarkin.com/advanced-pelvic-floor-breathing/">brettlarkin.com</a></li>
+      <li><span class="ref-num">65.</span>Research Guidance Document: Sex and Gender &mdash; UBC Cardiology. <a href="https://www.ubccardio.com/wp-content/uploads/2025/05/Research-Guidance-Document-Sex-Gender-25.05.03.pdf">ubccardio.com</a></li>
+      <li><span class="ref-num">66.</span>Sex and gender differences in OCD: A scoping review &mdash; medRxiv. <a href="https://www.medrxiv.org/content/10.1101/2025.02.08.25321933v1.full-text">medrxiv.org</a></li>
+      <li><span class="ref-num">67.</span>Research priorities: SIAD &mdash; Oxford Academic. <a href="https://academic.oup.com/jsm/article/21/11/1020/7762386">academic.oup.com</a></li>
+      <li><span class="ref-num">68.</span>Setting research priorities for SRHR in humanitarian settings &mdash; PMC. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12797371/">pmc.ncbi.nlm.nih.gov</a></li>
+      <li><span class="ref-num">69.</span>SRHR in humanitarian settings &mdash; Epicentre/MSF. <a href="https://epicentre.msf.org/en/publications/setting-research-priorities-sexual-and-reproductive-health-humanitarian-settings">epicentre.msf.org</a></li>
+    </ol>
+  </div>
+
+</main>
+
+<script>
+// Scroll progress bar
+window.addEventListener('scroll', () => {
+  const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+  const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+  const scrolled = (winScroll / height) * 100;
+  document.getElementById('progressBar').style.width = scrolled + '%';
+});
+
+// TOC sidebar
+const tocToggle = document.getElementById('tocToggle');
+const tocSidebar = document.getElementById('tocSidebar');
+const tocOverlay = document.getElementById('tocOverlay');
+
+function openToc() { tocSidebar.classList.add('open'); tocOverlay.classList.add('open'); }
+function closeToc() { tocSidebar.classList.remove('open'); tocOverlay.classList.remove('open'); }
+
+tocToggle.addEventListener('click', () => {
+  tocSidebar.classList.contains('open') ? closeToc() : openToc();
+});
+tocOverlay.addEventListener('click', closeToc);
+
+// Close TOC on link click
+tocSidebar.querySelectorAll('a').forEach(a => {
+  a.addEventListener('click', () => setTimeout(closeToc, 150));
+});
+
+// Active TOC tracking
+const tocLinks = tocSidebar.querySelectorAll('a');
+const sections = [];
+tocLinks.forEach(link => {
+  const id = link.getAttribute('href').slice(1);
+  const el = document.getElementById(id);
+  if (el) sections.push({ el, link });
+});
+
+window.addEventListener('scroll', () => {
+  let current = null;
+  for (const s of sections) {
+    if (s.el.getBoundingClientRect().top <= 120) current = s;
+  }
+  tocLinks.forEach(l => l.classList.remove('active'));
+  if (current) current.link.classList.add('active');
+}, { passive: true });
+
+// Fade-in sections on scroll
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.style.opacity = '1';
+      entry.target.style.transform = 'translateY(0)';
+    }
+  });
+}, { threshold: 0.05, rootMargin: '0px 0px -40px 0px' });
+
+document.querySelectorAll('.section-break, h2, h3, .numbered-list > li, .module-card, .arch-level, .callout, .stat-grid, .roadmap-step, .table-wrapper').forEach(el => {
+  el.style.opacity = '0';
+  el.style.transform = 'translateY(16px)';
+  el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+  observer.observe(el);
+});
+</script>
+</body>
+</html>
